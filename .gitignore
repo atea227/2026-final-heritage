@@ -1,0 +1,21 @@
+# 依赖与构建产物
+node_modules/
+dist/
+unpackage/
+.hbuilderx/
+
+# 运行时数据与本地环境
+server/data/
+.env
+
+# 工作区流程目录(不入库)
+_assets-src/
+_verify/
+shots/
+report/
+*.tar.gz
+*.zip
+
+# 系统文件
+.DS_Store
+Thumbs.db

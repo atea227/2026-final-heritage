@@ -1,0 +1,40 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "▶ 后端: Node 断点调试 (3001)",
+      "type": "node",
+      "request": "launch",
+      "program": "${workspaceFolder}/server/src/app.js",
+      "cwd": "${workspaceFolder}/server",
+      "console": "integratedTerminal",
+      "skipFiles": ["<node_internals>/**"]
+    },
+    {
+      "name": "🌐 管理端: Chrome 调试 (5180)",
+      "type": "chrome",
+      "request": "launch",
+      "url": "http://localhost:5180",
+      "webRoot": "${workspaceFolder}/admin/src",
+      "preLaunchTask": "admin-dev"
+    },
+    {
+      "name": "📱 移动端 H5: Chrome 调试 (5181)",
+      "type": "chrome",
+      "request": "launch",
+      "url": "http://localhost:5181",
+      "webRoot": "${workspaceFolder}/mobile",
+      "preLaunchTask": "mobile-h5"
+    }
+  ],
+  "compounds": [
+    {
+      "name": "📦 管理端 + 后端 联调",
+      "configurations": ["▶ 后端: Node 断点调试 (3001)", "🌐 管理端: Chrome 调试 (5180)"]
+    },
+    {
+      "name": "📦 移动端 + 后端 联调",
+      "configurations": ["▶ 后端: Node 断点调试 (3001)", "📱 移动端 H5: Chrome 调试 (5181)"]
+    }
+  ]
+}

@@ -1,0 +1,49 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "server-dev",
+      "type": "shell",
+      "command": "npm",
+      "args": ["run", "dev"],
+      "options": { "cwd": "${workspaceFolder}/server" },
+      "isBackground": true,
+      "problemMatcher": [],
+      "presentation": { "name": "后端 3001" }
+    },
+    {
+      "label": "admin-dev",
+      "type": "shell",
+      "command": "npm",
+      "args": ["run", "dev"],
+      "options": { "cwd": "${workspaceFolder}/admin" },
+      "isBackground": true,
+      "problemMatcher": [],
+      "presentation": { "name": "管理端 5180" }
+    },
+    {
+      "label": "mobile-h5",
+      "type": "shell",
+      "command": "npm",
+      "args": ["run", "dev:h5"],
+      "options": { "cwd": "${workspaceFolder}/mobile" },
+      "isBackground": true,
+      "problemMatcher": [],
+      "presentation": { "name": "移动端 5181" }
+    },
+    {
+      "label": "一键安装全部依赖",
+      "type": "shell",
+      "command": "npm install --prefix server && npm install --prefix admin && npm install --prefix mobile",
+      "problemMatcher": []
+    },
+    {
+      "label": "管理端打包",
+      "type": "shell",
+      "command": "npm",
+      "args": ["run", "build"],
+      "options": { "cwd": "${workspaceFolder}/admin" },
+      "problemMatcher": []
+    }
+  ]
+}
