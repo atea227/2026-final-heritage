@@ -1,0 +1,53 @@
+{
+  "pages": [
+    {
+      "path": "pages/index/index",
+      "style": {
+        "navigationBarTitleText": "拾遗 · 非遗数字展馆",
+        "navigationBarBackgroundColor": "#faf7f2",
+        "navigationBarTextStyle": "black"
+      }
+    },
+    {
+      "path": "pages/detail/detail",
+      "style": {
+        "navigationBarTitleText": "非遗详情",
+        "navigationBarBackgroundColor": "#faf7f2",
+        "navigationBarTextStyle": "black"
+      }
+    },
+    {
+      "path": "pages/timeline/timeline",
+      "style": {
+        "navigationBarTitleText": "时间轴 · 拾遗",
+        "navigationBarBackgroundColor": "#faf7f2",
+        "navigationBarTextStyle": "black"
+      }
+    },
+    {
+      "path": "pages/mine/mine",
+      "style": {
+        "navigationBarTitleText": "关于拾遗",
+        "navigationBarBackgroundColor": "#faf7f2",
+        "navigationBarTextStyle": "black"
+      }
+    }
+  ],
+  "globalStyle": {
+    "navigationBarTextStyle": "black",
+    "navigationBarTitleText": "拾遗 · 非遗数字展馆",
+    "navigationBarBackgroundColor": "#faf7f2",
+    "backgroundColor": "#faf7f2"
+  },
+  "tabBar": {
+    "color": "#8a8f8d",
+    "selectedColor": "#b5442e",
+    "backgroundColor": "#ffffff",
+    "borderStyle": "black",
+    "list": [
+      { "pagePath": "pages/index/index", "text": "首页" },
+      { "pagePath": "pages/timeline/timeline", "text": "时间轴" },
+      { "pagePath": "pages/mine/mine", "text": "我的" }
+    ]
+  }
+}
