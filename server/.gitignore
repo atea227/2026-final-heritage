@@ -1,0 +1,4 @@
+# 依赖与运行时产物
+node_modules/
+data/
+*.log
