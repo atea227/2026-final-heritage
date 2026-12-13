@@ -1,7 +1,15 @@
 <script setup>
-import { onMounted, reactive, ref } from 'vue'
+import { computed, onMounted, reactive, ref } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
-import { getHeritageList, createHeritage, updateHeritage, deleteHeritage } from '../api/modules'
+import {
+  getHeritageList,
+  createHeritage,
+  updateHeritage,
+  deleteHeritage,
+  getHeritageMedia,
+  createMedia,
+  deleteMedia
+} from '../api/modules'
 import { STATIC_BASE_URL } from '../api/request'
 
 // ---------- 常量(与契约 00/02 对齐) ----------
@@ -186,6 +194,128 @@ const handleDelete = (row) => {
 }
 
 onMounted(loadList)
+
+// ---------- 图集管理弹窗(契约 01 #14/#15/#16) ----------
+
+// 素材类型映射:中文名 + 列表 tag 颜色(契约 01 #15:type 取值 image/audio/video)
+const MEDIA_TYPE_MAP = {
+  image: { label: '图片', tag: 'primary' },
+  audio: { label: '音频', tag: 'success' },
+  video: { label: '视频', tag: 'warning' }
+}
+const MEDIA_TYPE_OPTIONS = ['image', 'audio', 'video']
+
+// 既有素材清单(契约 02 §6 静态资源,不造文件):
+// 新增表单的 url 下拉按 type 联动 —— 选哪组素材,就列哪组路径
+const MEDIA_ASSET_POOL = {
+  image: [
+    { value: '/static/images/cover-paper-cut.webp', label: '封面 · 中国剪纸' },
+    { value: '/static/images/cover-peking-opera.webp', label: '封面 · 京剧' },
+    { value: '/static/images/cover-shadow-puppet.webp', label: '封面 · 皮影戏' },
+    { value: '/static/images/cover-suzhou-embroidery.webp', label: '封面 · 苏绣' },
+    { value: '/static/images/cover-longquan-celadon.webp', label: '封面 · 龙泉青瓷' },
+    { value: '/static/images/cover-dragon-boat.webp', label: '封面 · 端午节' },
+    { value: '/static/images/cover-solar-terms.webp', label: '封面 · 二十四节气' },
+    { value: '/static/images/cover-kunqu-opera.webp', label: '封面 · 昆曲' },
+    { value: '/static/images/banner-1.webp', label: '横幅 · banner-1' },
+    { value: '/static/images/banner-2.webp', label: '横幅 · banner-2' },
+    { value: '/static/images/logo.webp', label: '站点 · logo' }
+  ],
+  audio: [
+    { value: '/static/audio/narr-1.mp3', label: '讲解 · narr-1' },
+    { value: '/static/audio/narr-2.mp3', label: '讲解 · narr-2' },
+    { value: '/static/audio/narr-3.mp3', label: '讲解 · narr-3' },
+    { value: '/static/audio/narr-4.mp3', label: '讲解 · narr-4' },
+    { value: '/static/audio/narr-5.mp3', label: '讲解 · narr-5' },
+    { value: '/static/audio/narr-6.mp3', label: '讲解 · narr-6' },
+    { value: '/static/audio/narr-7.mp3', label: '讲解 · narr-7' },
+    { value: '/static/audio/narr-8.mp3', label: '讲解 · narr-8' }
+  ],
+  video: [
+    { value: '/static/video/intro.mp4', label: '视频 · intro' }
+  ]
+}
+
+// 弹窗状态
+const mediaVisible = ref(false)
+const mediaRow = ref(null) // 当前正在管理图集的非遗项目行
+const mediaLoading = ref(false)
+const mediaList = ref([]) // 接口 14 返回的素材数组(按 sort asc)
+const mediaSubmitting = ref(false)
+const mediaFormRef = ref()
+
+// 新增素材表单:字段与契约 01 #15 body 一致(title/sort 可选)
+const emptyMediaForm = () => ({ type: 'image', title: '', url: '', sort: 0 })
+const mediaForm = reactive(emptyMediaForm())
+
+// 图集表单校验:url 必填(契约 01 #15 明确 url 必填),标题可选
+const mediaRules = {
+  url: [{ required: true, message: '请选择素材地址', trigger: 'change' }]
+}
+
+// 当前类型对应的素材下拉选项(类型 → url 联动的数据源)
+const mediaUrlOptions = computed(() => MEDIA_ASSET_POOL[mediaForm.type] || [])
+
+// 切换类型后清空已选 url,避免跨组残留(如音频组里还留着图片路径)
+const handleMediaTypeChange = () => {
+  mediaForm.url = ''
+}
+
+// 打开图集弹窗:记录当前行,重置表单,并拉取该项目素材列表
+const openMedia = (row) => {
+  mediaRow.value = row
+  Object.assign(mediaForm, emptyMediaForm())
+  mediaVisible.value = true
+  loadMediaList()
+}
+
+// 拉取图集列表(接口 14:data 为素材数组)
+const loadMediaList = async () => {
+  mediaLoading.value = true
+  try {
+    mediaList.value = (await getHeritageMedia(mediaRow.value.id)) || []
+  } finally {
+    mediaLoading.value = false
+  }
+}
+
+// 新增素材(接口 15):成功后提示、重置表单并刷新列表,方便连续录入
+const handleMediaSubmit = () => {
+  mediaFormRef.value.validate(async (valid) => {
+    if (!valid) return
+    mediaSubmitting.value = true
+    try {
+      await createMedia(mediaRow.value.id, {
+        type: mediaForm.type,
+        title: mediaForm.title.trim(),
+        url: mediaForm.url,
+        sort: Number(mediaForm.sort) || 0
+      })
+      ElMessage.success('素材已添加')
+      Object.assign(mediaForm, emptyMediaForm())
+      loadMediaList()
+    } finally {
+      mediaSubmitting.value = false
+    }
+  })
+}
+
+// 删除素材(接口 16):二次确认后删除并刷新列表
+const handleMediaDelete = (row) => {
+  ElMessageBox.confirm(
+    `确定删除素材「${row.title || row.url}」吗?删除后不可恢复。`,
+    '删除素材',
+    { confirmButtonText: '删除', cancelButtonText: '取消', type: 'warning' }
+  )
+    .then(async () => {
+      await deleteMedia(row.id)
+      ElMessage.success('素材已删除')
+      loadMediaList()
+    })
+    .catch(() => {
+      // 用户取消
+    })
+}
 </script>
 
 <template>
@@ -250,8 +380,9 @@ onMounted(loadList)
           </template>
         </el-table-column>
         <el-table-column prop="updated_at" label="更新时间" width="170" />
-        <el-table-column label="操作" width="150" fixed="right">
+        <el-table-column label="操作" width="200" fixed="right">
           <template #default="{ row }">
+            <el-button link type="primary" @click="openMedia(row)">图集</el-button>
             <el-button link type="primary" @click="openEdit(row)">编辑</el-button>
             <el-button link type="danger" @click="handleDelete(row)">删除</el-button>
           </template>
@@ -353,6 +484,82 @@ onMounted(loadList)
         <el-button type="primary" :loading="submitting" @click="handleSubmit">保存</el-button>
       </template>
     </el-dialog>
+
+    <!-- 图集管理弹窗:接口 14/15/16,维护当前非遗项目的图片/音频/视频素材 -->
+    <el-dialog
+      v-model="mediaVisible"
+      :title="`图集管理 · ${mediaRow ? mediaRow.title : ''}`"
+      width="760px"
+      destroy-on-close
+    >
+      <!-- 素材列表:图片类型显示 64px 缩略图 + 「AI 生成」合规角标,音视频显示占位图标 -->
+      <el-table v-loading="mediaLoading" :data="mediaList" stripe size="small" max-height="320">
+        <el-table-column label="内容" width="90">
+          <template #default="{ row }">
+            <div v-if="row.type === 'image'" class="thumb">
+              <img :src="fullUrl(row.url)" class="thumb-img" alt="素材" />
+              <el-tag class="ai-badge" size="small" type="warning" effect="dark">AI 生成</el-tag>
+            </div>
+            <div v-else-if="row.type === 'audio'" class="media-placeholder">
+              <el-icon :size="22"><Headset /></el-icon>
+            </div>
+            <div v-else class="media-placeholder">
+              <el-icon :size="22"><VideoPlay /></el-icon>
+            </div>
+          </template>
+        </el-table-column>
+        <el-table-column label="类型" width="80">
+          <template #default="{ row }">
+            <el-tag :type="MEDIA_TYPE_MAP[row.type]?.tag || 'info'" size="small">
+              {{ MEDIA_TYPE_MAP[row.type]?.label || row.type }}
+            </el-tag>
+          </template>
+        </el-table-column>
+        <el-table-column label="标题" min-width="110" show-overflow-tooltip>
+          <template #default="{ row }">{{ row.title || '—' }}</template>
+        </el-table-column>
+        <el-table-column prop="url" label="素材地址" min-width="210" show-overflow-tooltip />
+        <el-table-column prop="sort" label="排序" width="70" />
+        <el-table-column label="操作" width="80">
+          <template #default="{ row }">
+            <el-button link type="danger" @click="handleMediaDelete(row)">删除</el-button>
+          </template>
+        </el-table-column>
+        <template #empty><el-empty description="该项目暂无素材,可在下方添加" :image-size="60" /></template>
+      </el-table>
+
+      <!-- 新增素材表单:url 下拉与类型联动,只列该类型的既有素材 -->
+      <el-divider content-position="left">新增素材</el-divider>
+      <el-form ref="mediaFormRef" :model="mediaForm" :rules="mediaRules" label-width="82px">
+        <el-row :gutter="12">
+          <el-col :span="8">
+            <el-form-item label="类型" prop="type">
+              <el-select v-model="mediaForm.type" style="width: 100%" @change="handleMediaTypeChange">
+                <el-option v-for="t in MEDIA_TYPE_OPTIONS" :key="t" :label="MEDIA_TYPE_MAP[t].label" :value="t" />
+              </el-select>
+            </el-form-item>
+          </el-col>
+          <el-col :span="8">
+            <el-form-item label="标题" prop="title">
+              <el-input v-model="mediaForm.title" placeholder="选填,如:剪纸讲解音频" maxlength="50" />
+            </el-form-item>
+          </el-col>
+          <el-col :span="8">
+            <el-form-item label="排序" prop="sort">
+              <el-input-number v-model="mediaForm.sort" :min="0" :max="9999" controls-position="right" style="width: 100%" />
+            </el-form-item>
+          </el-col>
+        </el-row>
+        <el-form-item label="素材" prop="url">
+          <el-select v-model="mediaForm.url" placeholder="请选择既有素材" style="width: 100%">
+            <el-option v-for="a in mediaUrlOptions" :key="a.value" :label="a.label" :value="a.value" />
+          </el-select>
+        </el-form-item>
+        <div class="media-form-actions">
+          <el-button type="primary" :loading="mediaSubmitting" @click="handleMediaSubmit">添加素材</el-button>
+        </div>
+      </el-form>
+    </el-dialog>
   </div>
 </template>
 
@@ -444,5 +651,23 @@ onMounted(loadList)
   left: 0;
   bottom: 0;
   border-radius: 0 4px 0 6px;
+}
+
+/* 图集弹窗:音视频素材的 64px 占位图标块 */
+.media-placeholder {
+  width: 64px;
+  height: 64px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #c0c4cc;
+  background: #f5f7fa;
+  border-radius: 4px;
+}
+
+/* 图集弹窗:新增素材按钮靠右 */
+.media-form-actions {
+  display: flex;
+  justify-content: flex-end;
 }
 </style>

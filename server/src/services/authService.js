@@ -18,7 +18,8 @@ function login(username, password) {
   const hash = user ? user.password_hash : '$2a$10$invalidinvalidinvalidinvalidinvalidinvalidinvalidinvalidin';
   const matched = bcrypt.compareSync(password, hash);
   if (!user || !matched) {
-    throw new ApiError(2003, '账号或密码不正确');
+    // 凭据错误按契约归 1001(参数错误);2003 预留给"已登录但无权限"场景
+    throw new ApiError(1001, '账号或密码不正确');
   }
 
   // JWT 载荷只放非敏感标识(nickname 供 /api/auth/me 直接回显),有效期 12h(契约约定)

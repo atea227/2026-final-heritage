@@ -267,6 +267,12 @@ export default {
         })
         // 素材不存在 / 播放失败:自动降级
         audio.onError(() => fallback())
+        // 音频自然播完:复位按钮与字幕(stopAll 内会清打字机定时器与语音合成)
+        audio.onEnded(() => {
+          settled = true
+          clearTimeout(self.fallbackTimer)
+          self.stopAll()
+        })
         // 3 秒兜底:素材异步生成中可能长时间无回调
         this.fallbackTimer = setTimeout(fallback, 3000)
       } catch (e) {

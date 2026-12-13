@@ -6,7 +6,8 @@
   "description": "拾遗 · 非遗数字展馆管理端(PC 管理后台)",
   "scripts": {
     "dev": "vite",
-    "build": "vite build"
+    "build": "vite build",
+    "preview": "vite preview --port 5180 --host"
   },
   "dependencies": {
     "@element-plus/icons-vue": "^2.3.1",

@@ -52,3 +52,4 @@ cd mobile && npm install && npm run dev:h5
 - 安全基线六项:参数化查询、敏感字段脱敏、错误不外泄、分页上限 50、管理接口 JWT 鉴权、express-rate-limit 限流
 - AI 数字讲解员:预生成讲解音频优先,播放失败自动降级浏览器 Web Speech,配打字机字幕
 - 全部 AIGC 素材页面可见「AI 生成」标识,提示词可追溯
+- 接口自测脚本需要 bash 环境(Windows 用 Git Bash / WSL 运行 `npm run selftest`);两端共用规范见 `.lingma/rules.md`

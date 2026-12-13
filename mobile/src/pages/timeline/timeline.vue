@@ -17,17 +17,22 @@
       <!-- 该年代下的非遗卡片(纵向列表) -->
       <view class="era-items">
         <view class="card tl-card" v-for="it in group.items" :key="it.id" @click="goDetail(it.id)">
-          <image
-            v-if="!it._fail"
-            class="tl-img"
-            :src="mediaUrl(it.cover)"
-            mode="aspectFill"
-            lazy-load
-            @error="it._fail = true"
-          />
-          <!-- 封面 404 兜底:纯色占位 -->
-          <view v-else class="img-fallback tl-img">
-            <text class="fallback-txt">图生成中…</text>
+          <!-- 包一层定位容器,承载「AI 生成」角标 -->
+          <view class="tl-img-wrap">
+            <image
+              v-if="!it._fail"
+              class="tl-img"
+              :src="mediaUrl(it.cover)"
+              mode="aspectFill"
+              lazy-load
+              @error="it._fail = true"
+            />
+            <!-- 封面 404 兜底:纯色占位 -->
+            <view v-else class="img-fallback tl-img">
+              <text class="fallback-txt">图生成中…</text>
+            </view>
+            <!-- AIGC 素材可见标识(评分硬指标):真实图片展示时才标 -->
+            <view v-if="!it._fail" class="ai-tag">AI 生成</view>
           </view>
           <view class="tl-info">
             <view class="tl-title">{{ it.title }}</view>
@@ -151,7 +156,25 @@ export default {
   width: 140rpx;
   height: 140rpx;
   border-radius: 12rpx;
+}
+.tl-img-wrap {
+  position: relative;
+  width: 140rpx;
+  height: 140rpx;
   flex-shrink: 0;
+}
+/* 「AI 生成」角标(AIGC 素材可见标识,与首页/详情页同款风格) */
+.ai-tag {
+  position: absolute;
+  top: 10rpx;
+  right: 10rpx;
+  z-index: 2;
+  font-size: 18rpx;
+  line-height: 1.2;
+  color: #ffffff;
+  background: rgba(181, 68, 46, 0.85);
+  padding: 4rpx 10rpx;
+  border-radius: 8rpx;
 }
 .tl-info {
   flex: 1;

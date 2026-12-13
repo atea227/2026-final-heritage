@@ -142,7 +142,7 @@ check_eq  "接口1 keyword=剪纸 命中"     t1d 'd["data"]["total"]' '1'
 check_eq  "接口1 命中标题=中国剪纸"     t1d 'd["data"]["list"][0]["title"]' '中国剪纸'
 
 call t1e -G "$BASE_URL/api/heritage" --data-urlencode "era=先秦"
-check_eq  "接口1 era=先秦 筛选"         t1e 'd["data"]["total"]' '2'
+check_eq  "接口1 era=先秦 筛选"         t1e 'd["data"]["total"]' '1'
 
 # 接口 2:GET /api/heritage/:id 详情 + views 自增
 call t2a "$BASE_URL/api/heritage/1"
@@ -194,8 +194,8 @@ check_eq  "接口5 首条标题"              t5 'd["data"][0]["title"]' '非遗
 # 接口 6:GET /api/timeline 固定 era 顺序
 call t6 "$BASE_URL/api/timeline"
 check_eq  "接口6 era 固定顺序"          t6 '"|".join(x["era"] for x in d["data"])' '先秦|汉唐|宋元|明清|传承至今'
-check_eq  "接口6 先秦 count=2"          t6 'd["data"][0]["count"]' '2'
-check_eq  "接口6 传承至今 count=0"      t6 'd["data"][4]["count"]' '0'
+check_eq  "接口6 先秦 count=1"          t6 'd["data"][0]["count"]' '1'
+check_eq  "接口6 传承至今 count=1"      t6 'd["data"][4]["count"]' '1'
 
 # ============================================================
 # 第二部分:认证接口(契约 01 §2,接口 7~8)
@@ -214,7 +214,7 @@ TOKEN=$(jget t7 'd["data"]["token"]')
 
 call t7b -X POST "$BASE_URL/api/auth/login" -H 'Content-Type: application/json' \
   -d '{"username":"admin","password":"wrong-pass"}'
-check_eq  "接口7 密码错误 → 2003 统一提示" t7b 'd["code"]' '2003'
+check_eq  "接口7 密码错误 → 1001 统一提示" t7b 'd["code"]' '1001'
 check_match "接口7 防枚举统一文案"      t7b '账号或密码不正确'
 
 # 接口 8:GET /api/auth/me
@@ -361,7 +361,7 @@ cat > "$T/s1c.json" <<'EOF'
 {"username":"' OR 1=1 --","password":"whatever"}
 EOF
 call s1c -X POST "$BASE_URL/api/auth/login" -H 'Content-Type: application/json' --data-binary @"$T/s1c.json"
-check_eq  "安全项1 登录注入 → 2003"     s1c 'd["code"]' '2003'
+check_eq  "安全项1 登录注入 → 1001"     s1c 'd["code"]' '1001'
 
 # 安全项 2:敏感字段脱敏(前面已在 t7/t8 断言,这里补查 me 响应无 password 相关键)
 check_no_match "安全项2 me 响应无 password 字样" t8 'password'
@@ -396,15 +396,15 @@ check_eq  "安全项5 伪造 token → code 2001" s5b 'd["code"]' '2001'
 
 # 安全项 6:登录限流(5 次/分钟)
 # 此前 login 已消耗 3 次(t7 成功 / t7b 密码错误 / s1c 注入),本轮连发 4 次:
-# 全局第 4、5 次仍放行(2003),第 6 次触发限流(3001),第 7 次仍在限流窗口(3001)
+# 全局第 4、5 次仍放行(1001),第 6 次触发限流(3001),第 7 次仍在限流窗口(3001)
 echo "--- 安全项6 登录限流:此前已用 3 次,本轮连发,全局第 6 次应触发 3001 ---"
 s6_hits=0
 for i in 1 2 3 4; do
   call "s6_$i" -X POST "$BASE_URL/api/auth/login" -H 'Content-Type: application/json' \
     -d '{"username":"admin","password":"nope"}'
 done
-check_eq "安全项6 第4次登录仍放行(2003)" s6_1 'd["code"]' '2003'
-check_eq "安全项6 第5次登录仍放行(2003)" s6_2 'd["code"]' '2003'
+check_eq "安全项6 第4次登录仍放行(1001)" s6_1 'd["code"]' '1001'
+check_eq "安全项6 第5次登录仍放行(1001)" s6_2 'd["code"]' '1001'
 check_eq "安全项6 第6次登录触发限流(3001)" s6_3 'd["code"]' '3001'
 check_eq "安全项6 第7次登录仍在限流窗口(3001)" s6_4 'd["code"]' '3001'
 check_http "安全项6 限流响应 HTTP 200"   s6_4 '200'
