@@ -18,7 +18,7 @@
 - [ ] Word 大作业报告(report/)
 - [ ] 2 分钟演示录屏(shots/ 或 video/)
 - [ ] Git 仓库(结构化提交)
-- [ ] 打包:学号-姓名-综合大作业-doc.zip / -src.zip(学号姓名待用户替换)
+- [x] 打包:2420505336-罗紫欣-综合大作业-doc.zip / -src.zip
 - [ ] 推送目标机 D:\vue-work\final-heritage 并复验(npm install / build / VSCode 打开)
 
 ## 状态
