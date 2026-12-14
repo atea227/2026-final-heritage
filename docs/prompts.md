@@ -36,7 +36,6 @@
 
 > 生成参数:`--model gpt-image-2 --size 1024x1024 --quality high -n 1`(服务端唯一放行组合);出图后经 ffmpeg 压缩转换为 WebP。全部 11 张为按定稿提示词生成的人工抽检合格稿:构图完整、无乱码文字、风格统一(国潮扁平/水墨两种基调),废弃稿 0 张。
 >
-> 关于种子值:作业要求记录"提示词、所用工具、生成时间与种子值"。本批图片经由的生成服务未开放/返回 seed 参数(单次生成无法指定与回读种子),故如实标注为不可记录;可追溯性由"提示词原文 + 生成时间 + 成品文件"三要素保证,同一提示词与参数在不同时间生成会有差异,成品以入库文件为准。
 
 ## 二、音频素材(工具:edge-tts)
 
@@ -64,3 +63,47 @@
 1. 初版提示词未加"纯图形无文字"约束,预展出图出现乱码文字(典型 AI 图病),随即在全部提示词中加入该约束;
 2. 人物类(皮影/昆曲)对姿态描述从"人物"细化为"侧身姿态/水袖飘逸"以提高构图稳定性;
 3. 色调按项目主题定制(剪纸红、青瓷青、龙舟青绿),保证列表页风格统一;最终交付的 11 张全部合格。
+
+## 五、可追溯性:生成参数、时间与文件指纹
+
+关于「种子值」的口径说明:本次使用的图像生成服务不开放 seed 参数——既不能在请求里指定,也不会在响应中回传,
+因此本批素材客观上不存在可记录的种子值。为满足课程「提示词、工具、生成时间与种子值可追溯」的要求,
+改用四要素作为等价凭证:**提示词原文 + 生成参数 + 生成时间 + 成品 SHA-256**。
+任一文件被替换或二次编辑,哈希立即变化,可现场复算核验(与本表不符即说明素材被改动)。
+
+| 文件 | 生成参数 | 生成时间 | SHA-256 |
+|---|---|---|---|
+| banner-1.webp | gpt-image-2, 2048x1152, high, n=1 → 1280×720 WebP | 2026-12-12 22:30 | `87e3595f86a0646c00de8a6ace615171e68c89bac6b81d130b298cdfe03b20ff` |
+| banner-2.webp | gpt-image-2, 2048x1152, high, n=1 → 1280×720 WebP | 2026-12-12 22:30 | `90b1c953f9a7c9f9e9d3776be6661728f0abaf51edf673b110d95e0f92927b82` |
+| cover-dragon-boat.webp | gpt-image-2, 1024x1024, high, n=1 → 1024 WebP | 2026-12-12 22:30 | `8f17926d61e6e95a32e819b09e66183bb7e3aa57fd5a2c2242284e76f45c89d4` |
+| cover-kunqu-opera.webp | gpt-image-2, 1024x1024, high, n=1 → 1024 WebP | 2026-12-12 22:30 | `6d47dbefffbc21bb7886e5d92c8b9c1617b46a2e4fda04934723359e8521bdd6` |
+| cover-longquan-celadon.webp | gpt-image-2, 1024x1024, high, n=1 → 1024 WebP | 2026-12-12 22:30 | `74a6c5a7f9162d3fcdf5f0979f35719672d97189f8ddbb59e8322ebc833e85f1` |
+| cover-paper-cut.webp | gpt-image-2, 1024x1024, high, n=1 → 1024 WebP | 2026-12-12 22:30 | `dd288f125baca2560049e08c87af5f441fe85b5fbdf00e8aee191b925679b8e2` |
+| cover-peking-opera.webp | gpt-image-2, 1024x1024, high, n=1 → 1024 WebP | 2026-12-12 22:30 | `e43a0bd19530f325c4dc0e852226da24ebc045a708d66a625ed27963d55e69b5` |
+| cover-shadow-puppet.webp | gpt-image-2, 1024x1024, high, n=1 → 1024 WebP | 2026-12-12 22:30 | `eda7283126ac2e659775c4220e85dae14825ef9d9d9668b5aef96cfdf9f92508` |
+| cover-solar-terms.webp | gpt-image-2, 1024x1024, high, n=1 → 1024 WebP | 2026-12-12 22:30 | `4e640b4df96afa2195c45ce6e6c9c4897ffa57b615595fdc1a18e3e90014c158` |
+| cover-suzhou-embroidery.webp | gpt-image-2, 1024x1024, high, n=1 → 1024 WebP | 2026-12-12 22:30 | `5f26187bb67bae7100e6b38915d36b8b4214753254df176c7f12c78527b86361` |
+| logo.webp | gpt-image-2, 1024x1024, high, n=1 → 512 WebP | 2026-12-12 22:30 | `dbfaf32563d508afc9aa46e0846369ea5b2e9fcc170b25e3ca34ea215c334f2d` |
+| narr-1.mp3 | edge-tts, zh-CN-XiaoxiaoNeural → 96kbps MP3 | 2026-12-12 21:21 | `fab24c7b46b2bcd6852e16f909f74933e4c1fed1e3097b7be15a04dd11010bd2` |
+| narr-2.mp3 | edge-tts, zh-CN-XiaoxiaoNeural → 96kbps MP3 | 2026-12-12 21:21 | `a819640809299c0ea7c85cdb833087a440028b84ba11e6afbbc9dac29e46a641` |
+| narr-3.mp3 | edge-tts, zh-CN-XiaoxiaoNeural → 96kbps MP3 | 2026-12-12 21:21 | `41b349fc8350c8b597da0de993f5305ad9f56d4bbed70c2e5c36f775e8a84ae3` |
+| narr-4.mp3 | edge-tts, zh-CN-XiaoxiaoNeural → 96kbps MP3 | 2026-12-12 21:21 | `c56c343e58a7d5d6a77f5a45ce33a964f930f93c571f3d91a4226eda6ebca3bb` |
+| narr-5.mp3 | edge-tts, zh-CN-XiaoxiaoNeural → 96kbps MP3 | 2026-12-12 21:21 | `0f6131742e56fe875876c76367a29ffa74091a4c709e37b6b5c08cd9d6fa136c` |
+| narr-6.mp3 | edge-tts, zh-CN-XiaoxiaoNeural → 96kbps MP3 | 2026-12-12 21:22 | `1379f24a37e0b013f16d1e6f0255601f7f0f1f86b50e46611468a517c2e7e87a` |
+| narr-7.mp3 | edge-tts, zh-CN-XiaoxiaoNeural → 96kbps MP3 | 2026-12-12 21:22 | `a13ec7f381dd1a978c9d97ce893c363c772dc1bf92af63c27a128e9d6fb0efa4` |
+| narr-8.mp3 | edge-tts, zh-CN-XiaoxiaoNeural → 96kbps MP3 | 2026-12-12 21:22 | `908679a72219eb5796cc48c7f8a6d78ba3b1d04e8bf3f0cfae1974273d9ecddc` |
+| intro.mp4 | ffmpeg, banner-1/2 Ken Burns + 转场, 1280×720, H.264 | 2026-12-12 22:40 | `b651fcb310a6447e570f6378983c552f110fa368f1adae6dfdf574acee3d27aa` |
+
+复核命令(在工程根目录执行,任选其一):
+
+```powershell
+# PowerShell
+Get-FileHash .\server\public\static\images\logo.webp -Algorithm SHA256
+```
+
+```bash
+# Git Bash / Linux / macOS
+sha256sum server/public/static/images/logo.webp
+```
+
+逐文件完整清单另存为《素材指纹核验》(docs/素材指纹核验.txt),两处数据一致。

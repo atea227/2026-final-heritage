@@ -14,7 +14,21 @@
 //   3) 微信小程序端:要求 https 合法域名——需在小程序后台把接口域名配置为
 //      request 合法域名且必须为 https,示例:https://your-domain.com:3001;
 //      本地开发阶段可在微信开发者工具勾选「不校验合法域名」临时调试。
-const BASE_URL = 'http://localhost:3001'
+// 后端基地址:H5 在浏览器里运行时,自动跟随当前页面的主机名——
+//   电脑上访问 localhost:5181 → 接口走 localhost:3001;
+//   手机上访问 192.168.1.5:5181 → 接口自动走 192.168.1.5:3001,
+//   无需再手改这一行(手机上的 localhost 指向手机自身,这正是"网络异常"的原因)。
+// 小程序/App 端没有 window.location,回退到下面的默认值,按注释 3 另行配置合法域名。
+function resolveBaseUrl() {
+  // #ifdef H5
+  if (typeof window !== 'undefined' && window.location && window.location.hostname) {
+    return 'http://' + window.location.hostname + ':3001'
+  }
+  // #endif
+  return 'http://localhost:3001'
+}
+
+const BASE_URL = resolveBaseUrl()
 
 // 统一请求方法:解包 {code,message,data};code!==0 或请求失败时统一 toast 提示
 function request(options) {

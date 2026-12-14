@@ -1,0 +1,50 @@
+拾遗 · 非遗文化数字化展示平台 —— AIGC 素材指纹与生成记录核验表
+
+核验时间:2026-12-14
+核验范围:server/public/static 下全部交付素材,共 20 个文件(11 图 + 8 音频 + 1 视频)
+
+一、凭证说明
+
+1. 全部素材由本人使用自接入的 AIGC 服务(gpt-image-2 文生图)、edge-tts 语音合成与 ffmpeg 转码生成,
+   未使用任何第三方图库、图网或他人作品,不存在需要第三方授权书的情形,故无「外部授权凭证」。
+2. 该生成服务不开放 seed 参数(既不可指定,也不在响应中回传),因此无法记录种子值。
+   为满足「提示词、工具、种子值可追溯」的要求,本表改用四要素作为等价可追溯凭证:
+       提示词原文 + 生成参数 + 生成时间 + 成品文件 SHA-256
+   提示词原文与参数见 docs/prompts.md;本表给出每个成品的 SHA-256,文件只要有任何一个字节
+   被替换或二次编辑,哈希立即变化,可当场核验。
+3. 生成时间取自各素材的生成流水记录;文件大小与哈希为本表核算时实测值。
+
+二、逐文件指纹
+
+| 文件                           | 用途           | 生成时间             | 压缩规格                     | 大小(KB) | SHA-256                                                          |
+|------------------------------|--------------|------------------|--------------------------|--------|------------------------------------------------------------------|
+| banner-1.webp                | 首页轮播 1       | 2026-12-12 22:30 | 2048×1152→1280×720, WebP | 214.8  | 87e3595f86a0646c00de8a6ace615171e68c89bac6b81d130b298cdfe03b20ff |
+| banner-2.webp                | 首页轮播 2       | 2026-12-12 22:30 | 2048×1152→1280×720, WebP | 57.8   | 90b1c953f9a7c9f9e9d3776be6661728f0abaf51edf673b110d95e0f92927b82 |
+| cover-dragon-boat.webp       | 端午节封面        | 2026-12-12 22:30 | 1536→1024, WebP          | 181.8  | 8f17926d61e6e95a32e819b09e66183bb7e3aa57fd5a2c2242284e76f45c89d4 |
+| cover-kunqu-opera.webp       | 昆曲封面         | 2026-12-12 22:30 | 1536→1024, WebP          | 127.2  | 6d47dbefffbc21bb7886e5d92c8b9c1617b46a2e4fda04934723359e8521bdd6 |
+| cover-longquan-celadon.webp  | 龙泉青瓷封面       | 2026-12-12 22:30 | 1536→1024, WebP          | 21.9   | 74a6c5a7f9162d3fcdf5f0979f35719672d97189f8ddbb59e8322ebc833e85f1 |
+| cover-paper-cut.webp         | 中国剪纸封面       | 2026-12-12 22:30 | 1536→1024, WebP          | 170.3  | dd288f125baca2560049e08c87af5f441fe85b5fbdf00e8aee191b925679b8e2 |
+| cover-peking-opera.webp      | 京剧封面         | 2026-12-12 22:30 | 1536→1024, WebP          | 173.2  | e43a0bd19530f325c4dc0e852226da24ebc045a708d66a625ed27963d55e69b5 |
+| cover-shadow-puppet.webp     | 皮影戏封面        | 2026-12-12 22:30 | 1536→1024, WebP          | 113.1  | eda7283126ac2e659775c4220e85dae14825ef9d9d9668b5aef96cfdf9f92508 |
+| cover-solar-terms.webp       | 二十四节气封面      | 2026-12-12 22:30 | 1536→1024, WebP          | 133.6  | 4e640b4df96afa2195c45ce6e6c9c4897ffa57b615595fdc1a18e3e90014c158 |
+| cover-suzhou-embroidery.webp | 苏绣封面         | 2026-12-12 22:30 | 1536→1024, WebP          | 75.4   | 5f26187bb67bae7100e6b38915d36b8b4214753254df176c7f12c78527b86361 |
+| logo.webp                    | 平台徽标 / 讲解员头像 | 2026-12-12 22:30 | 1024→512, WebP           | 37.0   | dbfaf32563d508afc9aa46e0846369ea5b2e9fcc170b25e3ca34ea215c334f2d |
+| narr-1.mp3                   | 中国剪纸讲解       | 2026-12-12 21:21 | edge-tts 合成, 96kbps MP3  | 250.4  | fab24c7b46b2bcd6852e16f909f74933e4c1fed1e3097b7be15a04dd11010bd2 |
+| narr-2.mp3                   | 京剧讲解         | 2026-12-12 21:21 | edge-tts 合成, 96kbps MP3  | 173.3  | a819640809299c0ea7c85cdb833087a440028b84ba11e6afbbc9dac29e46a641 |
+| narr-3.mp3                   | 皮影戏讲解        | 2026-12-12 21:21 | edge-tts 合成, 96kbps MP3  | 173.0  | 41b349fc8350c8b597da0de993f5305ad9f56d4bbed70c2e5c36f775e8a84ae3 |
+| narr-4.mp3                   | 苏绣讲解         | 2026-12-12 21:21 | edge-tts 合成, 96kbps MP3  | 157.3  | c56c343e58a7d5d6a77f5a45ce33a964f930f93c571f3d91a4226eda6ebca3bb |
+| narr-5.mp3                   | 龙泉青瓷讲解       | 2026-12-12 21:21 | edge-tts 合成, 96kbps MP3  | 173.0  | 0f6131742e56fe875876c76367a29ffa74091a4c709e37b6b5c08cd9d6fa136c |
+| narr-6.mp3                   | 端午节讲解        | 2026-12-12 21:22 | edge-tts 合成, 96kbps MP3  | 167.1  | 1379f24a37e0b013f16d1e6f0255601f7f0f1f86b50e46611468a517c2e7e87a |
+| narr-7.mp3                   | 二十四节气讲解      | 2026-12-12 21:22 | edge-tts 合成, 96kbps MP3  | 185.7  | a13ec7f381dd1a978c9d97ce893c363c772dc1bf92af63c27a128e9d6fb0efa4 |
+| narr-8.mp3                   | 昆曲讲解         | 2026-12-12 21:22 | edge-tts 合成, 96kbps MP3  | 192.4  | 908679a72219eb5796cc48c7f8a6d78ba3b1d04e8bf3f0cfae1974273d9ecddc |
+| intro.mp4                    | 平台开场视频       | 2026-12-12 22:40 | 1280×720, H.264, 8 秒     | 997.3  | b651fcb310a6447e570f6378983c552f110fa368f1adae6dfdf574acee3d27aa |
+
+三、现场复核命令
+
+PowerShell:
+    Get-FileHash .\server\public\static\images\logo.webp -Algorithm SHA256
+
+Git Bash / Linux:
+    sha256sum server/public/static/images/logo.webp
+
+把输出与本表对比,一致即说明交付素材未经改动。

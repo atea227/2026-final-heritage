@@ -8,6 +8,11 @@
 # ============================================================
 set -u
 
+# Windows(Git Bash)兼容:curl.exe 会把命令行中文参数按 ANSI 码页(GBK)编码,
+# python 默认也按 cp936 输出,导致中文断言比对失败。统一按 UTF-8 处理。
+export PYTHONIOENCODING=utf-8
+export PYTHONUTF8=1
+
 BASE_URL="http://127.0.0.1:${PORT:-3001}"
 SELF_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 DB_PATH="$SELF_DIR/../data/heritage.db"
@@ -134,14 +139,14 @@ check_eq  "接口1 默认 pageSize=10"      t1a 'd["data"]["pageSize"]' '10'
 call t1b "$BASE_URL/api/heritage?page=1&pageSize=3"
 check_eq  "接口1 分页 pageSize=3 生效"  t1b 'len(d["data"]["list"])' '3'
 
-call t1c -G "$BASE_URL/api/heritage" --data-urlencode "category=民俗"
+call t1c -G "$BASE_URL/api/heritage" --data "category=%E6%B0%91%E4%BF%97"
 check_eq  "接口1 category=民俗 筛选"    t1c 'd["data"]["total"]' '2'
 
-call t1d -G "$BASE_URL/api/heritage" --data-urlencode "keyword=剪纸"
+call t1d -G "$BASE_URL/api/heritage" --data "keyword=%E5%89%AA%E7%BA%B8"
 check_eq  "接口1 keyword=剪纸 命中"     t1d 'd["data"]["total"]' '1'
 check_eq  "接口1 命中标题=中国剪纸"     t1d 'd["data"]["list"][0]["title"]' '中国剪纸'
 
-call t1e -G "$BASE_URL/api/heritage" --data-urlencode "era=先秦"
+call t1e -G "$BASE_URL/api/heritage" --data "era=%E5%85%88%E7%A7%A6"
 check_eq  "接口1 era=先秦 筛选"         t1e 'd["data"]["total"]' '1'
 
 # 接口 2:GET /api/heritage/:id 详情 + views 自增
@@ -241,7 +246,7 @@ check_match "接口9 最新留言含非遗标题"  t9 'heritageTitle'
 # 接口 11:POST /api/admin/heritage 新增(draft)
 call t11 -X POST "$BASE_URL/api/admin/heritage" -H "Authorization: Bearer $TOKEN" \
   -H 'Content-Type: application/json' \
-  -d '{"title":"自测项目","category":"民俗","province":"测试省","era":"传承至今","status":"draft","summary":"接口自测临时项目"}'
+  -d '{"title":"\u81ea\u6d4b\u9879\u76ee","category":"\u6c11\u4fd7","province":"\u6d4b\u8bd5\u7701","era":"\u4f20\u627f\u81f3\u4eca","status":"draft","summary":"\u63a5\u53e3\u81ea\u6d4b\u4e34\u65f6\u9879\u76ee"}'
 check_eq  "接口11 新增成功 code=0"      t11 'd["code"]' '0'
 check_eq  "接口11 新增状态 draft"       t11 'd["data"]["status"]' 'draft'
 HID=$(jget t11 'd["data"]["id"]')
@@ -255,10 +260,10 @@ check_eq  "接口10 全量含 draft total=9" t10b 'd["data"]["total"]' '9'
 
 # 接口 12:PUT /api/admin/heritage/:id 更新
 call t12 -X PUT "$BASE_URL/api/admin/heritage/$HID" -H "Authorization: Bearer $TOKEN" \
-  -H 'Content-Type: application/json' -d '{"title":"自测项目改"}'
+  -H 'Content-Type: application/json' -d '{"title":"\u81ea\u6d4b\u9879\u76ee\u6539"}'
 check_eq  "接口12 更新成功 code=0"      t12 'd["code"]' '0'
 check_eq  "接口12 标题已变更"           t12 'd["data"]["title"]' '自测项目改'
-call t12b -G "$BASE_URL/api/admin/heritage" --data-urlencode "keyword=自测" -H "Authorization: Bearer $TOKEN"
+call t12b -G "$BASE_URL/api/admin/heritage" --data "keyword=%E8%87%AA%E6%B5%8B" -H "Authorization: Bearer $TOKEN"
 check_eq  "接口12 keyword 查回更新值"   t12b 'd["data"]["list"][0]["title"]' '自测项目改'
 check_match "接口12 返回 updated_at"    t12b 'updated_at'
 
@@ -269,7 +274,7 @@ check_eq  "接口14 sort 升序首条"        t14 'd["data"][0]["sort"]' '1'
 
 # 接口 15:POST /api/admin/heritage/:id/media 新增素材(2 条,1 条留作级联验证)
 call t15 -X POST "$BASE_URL/api/admin/heritage/$HID/media" -H "Authorization: Bearer $TOKEN" \
-  -H 'Content-Type: application/json' -d '{"type":"image","title":"自测素材A","url":"/static/images/logo.webp"}'
+  -H 'Content-Type: application/json' -d '{"type":"image","title":"\u81ea\u6d4b\u7d20\u6750A","url":"/static/images/logo.webp"}'
 check_eq  "接口15 新增素材 code=0"      t15 'd["code"]' '0'
 MID1=$(jget t15 'd["data"]["id"]')
 call t15b -X POST "$BASE_URL/api/admin/heritage/$HID/media" -H "Authorization: Bearer $TOKEN" \
@@ -314,7 +319,7 @@ check_eq  "接口19 删除后公开列表=1"     t19b 'd["data"]["total"]' '1'
 call t20 "$BASE_URL/api/admin/banners" -H "Authorization: Bearer $TOKEN"
 check_eq  "接口20 管理轮播 2 条"        t20 'len(d["data"])' '2'
 call t21 -X POST "$BASE_URL/api/admin/banners" -H "Authorization: Bearer $TOKEN" \
-  -H 'Content-Type: application/json' -d '{"title":"自测轮播","image":"/static/images/banner-1.webp"}'
+  -H 'Content-Type: application/json' -d '{"title":"\u81ea\u6d4b\u8f6e\u64ad","image":"/static/images/banner-1.webp"}'
 check_eq  "接口21 新增轮播 code=0"      t21 'd["code"]' '0'
 BID=$(jget t21 'd["data"]["id"]')
 call t21b "$BASE_URL/api/admin/banners" -H "Authorization: Bearer $TOKEN"
